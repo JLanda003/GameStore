@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres
+    env_file:
+      - .db.env
+    ports:
+      - "5432:5432"
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/django/Dockerfile
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    env_file:
+      - .backend.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
